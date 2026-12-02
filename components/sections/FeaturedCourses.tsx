@@ -86,11 +86,13 @@ export default function FeaturedCourses({
           {courses.map((course) => (
             <Card
               key={course.id}
-              onClick={() => setSelectedCourse(course)}
-              className="bg-[#1A1D22] border-[#C9A24A]/25 hover:border-[#C9A24A]/70 flex flex-col h-full group cursor-pointer transition-all duration-300"
+              className="bg-[#1A1D22] border-[#C9A24A]/25 hover:border-[#C9A24A]/70 flex flex-col h-full group transition-all duration-300"
             >
-              {/* Cover Image */}
-              <div className="relative aspect-[16/10] overflow-hidden bg-[#22262D]">
+              {/* Cover Image (links directly to course page) */}
+              <Link
+                href={`/courses/${course.slug}`}
+                className="relative aspect-[16/10] overflow-hidden bg-[#22262D] block"
+              >
                 {course.cover_image_url ? (
                   <Image
                     src={course.cover_image_url}
@@ -109,20 +111,20 @@ export default function FeaturedCourses({
                   <Clock className="w-3 h-3" />
                   <span>{course.duration}</span>
                 </div>
-              </div>
+              </Link>
 
               {/* Course Info */}
               <div className="p-6 sm:p-7 flex flex-col flex-grow justify-between">
                 <div>
-                  <h3 className="font-serif text-xl sm:text-2xl font-light text-[#F4EFE6] group-hover:text-[#E8C77A] transition-colors leading-snug">
-                    {course.title}
+                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-[#F4EFE6] group-hover:text-[#E8C77A] transition-colors leading-snug">
+                    <Link href={`/courses/${course.slug}`}>{course.title}</Link>
                   </h3>
-                  <p className="mt-3 text-xs sm:text-sm text-[#B8B2A7] font-light line-clamp-3 leading-relaxed">
+                  <p className="mt-3 text-xs sm:text-sm text-[#B8B2A7] font-normal line-clamp-3 leading-relaxed">
                     {course.short_description}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-[#C9A24A]/15 flex items-center justify-between">
+                <div className="mt-6 pt-5 border-t border-[#C9A24A]/15 flex items-center justify-between gap-2">
                   <div>
                     <span className="block text-[10px] uppercase tracking-widest text-[#B8B2A7]">
                       Tuition Fee
@@ -132,17 +134,22 @@ export default function FeaturedCourses({
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedCourse(course);
-                    }}
-                    className="inline-flex items-center space-x-1.5 text-xs uppercase tracking-widest text-[#14171A] bg-[#C9A24A] hover:bg-[#E8C77A] px-3.5 py-2 rounded-sm font-semibold transition-colors"
-                  >
-                    <span>View Details</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCourse(course)}
+                      className="text-[11px] uppercase tracking-wider text-[#E8C77A] border border-[#C9A24A]/40 hover:border-[#C9A24A] px-2.5 py-2 rounded-sm transition-colors"
+                    >
+                      Quick View
+                    </button>
+                    <Link
+                      href={`/courses/${course.slug}`}
+                      className="inline-flex items-center space-x-1.5 text-xs uppercase tracking-widest text-[#14171A] bg-[#C9A24A] hover:bg-[#E8C77A] px-3.5 py-2 rounded-sm font-semibold transition-colors"
+                    >
+                      <span>View Course</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </Card>

@@ -87,10 +87,10 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                 <span>✦</span>
                 <span>Scarborough &amp; Online</span>
               </div>
-              <h1 className="font-serif text-3xl sm:text-5xl font-light text-[#14171A] leading-tight">
+              <h1 className="font-serif text-3xl sm:text-5xl font-medium text-[#14171A] leading-tight">
                 {course.title}
               </h1>
-              <p className="mt-4 text-base sm:text-lg text-[#5B5850] font-light leading-relaxed max-w-2xl">
+              <p className="mt-4 text-base sm:text-lg text-[#4A4740] font-normal leading-relaxed max-w-2xl">
                 {course.short_description}
               </p>
 
