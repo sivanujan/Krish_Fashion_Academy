@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
-import Hero from "@/components/sections/Hero";
+import AtelierStoryField from "@/components/atelier/AtelierStoryField";
 import UpcomingMasterClass from "@/components/sections/UpcomingMasterClass";
+import NewClassAnnouncementPopup from "@/components/sections/NewClassAnnouncementPopup";
+import FeaturedCourses from "@/components/sections/FeaturedCourses";
 import WhatYoullLearn from "@/components/sections/WhatYoullLearn";
 import WhoItsFor from "@/components/sections/WhoItsFor";
 import ChooseFormat from "@/components/sections/ChooseFormat";
@@ -10,12 +12,14 @@ import TestimonialsSlider, { type UnifiedTestimonial } from "@/components/sectio
 import HowToRegister from "@/components/sections/HowToRegister";
 import FaqSection from "@/components/sections/FaqSection";
 import LocationSection from "@/components/sections/LocationSection";
-import type { PublicSession, GalleryItem, FAQ, SiteSettings } from "@/types/database";
+import type { PublicSession, Course, GalleryItem, FAQ, SiteSettings } from "@/types/database";
 
 export const revalidate = 60; // ISR revalidation 60s
 
 export default async function HomePage() {
   let upcomingSession: PublicSession | null = null;
+  let hasAnySessionInDb = false;
+  let courses: Course[] = [];
   let galleryItems: GalleryItem[] = [];
   let testimonials: UnifiedTestimonial[] = [];
   let faqs: FAQ[] = [];
@@ -23,24 +27,31 @@ export default async function HomePage() {
 
   try {
     const supabase = await createClient();
+    const todayStr = new Date().toISOString().split("T")[0];
 
     const [
-      sessionRes,
+      sessionsRes,
+      coursesRes,
       galleryRes,
       testimonialsViewRes,
       testimonialsTableRes,
       faqsRes,
       settingsRes,
     ] = await Promise.all([
-      // 1. Next upcoming published session
+      // 1. Published upcoming sessions (we filter by start_date > today OR allow_late_join in JS)
       supabase
         .from("public_sessions")
         .select("*")
         .eq("is_published", true)
-        .gte("start_date", new Date().toISOString().split("T")[0])
         .order("start_date", { ascending: true })
-        .limit(1)
-        .maybeSingle(),
+        .limit(10),
+
+      // 2. All published courses for the "Our Courses" section & popup
+      supabase
+        .from("courses")
+        .select("*")
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true }),
 
       // 2. Real gallery items
       supabase
@@ -78,7 +89,20 @@ export default async function HomePage() {
         .single(),
     ]);
 
-    upcomingSession = sessionRes.data;
+    const allSessions = (sessionsRes.data || []) as PublicSession[];
+    hasAnySessionInDb = allSessions.length > 0;
+    const todayStrCheck = new Date().toISOString().split("T")[0];
+
+    // Show batch ONLY if it hasn't started yet (start_date > today)
+    // OR admin explicitly approved late join (allow_late_join === true)
+    upcomingSession =
+      allSessions.find(
+        (s) =>
+          (s.status === "upcoming" && s.start_date > todayStrCheck) ||
+          s.allow_late_join === true
+      ) || null;
+
+    courses = (coursesRes.data || []) as Course[];
     galleryItems = galleryRes.data || [];
     faqs = faqsRes.data || [];
     settings = settingsRes.data;
@@ -108,8 +132,8 @@ export default async function HomePage() {
   // NOTE: If no real approved feedback exists, testimonials stays [] and section is completely hidden.
   // Sample testimonials are never injected into the public view.
 
-  // Sample upcoming session fallback if remote database table is unmigrated
-  if (!upcomingSession) {
+  // Sample upcoming session fallback ONLY if database has no sessions at all yet
+  if (!upcomingSession && !hasAnySessionInDb) {
     const now = new Date();
     const d1 = new Date(now.getFullYear(), now.getMonth() + 1, 10);
     const day1 = (7 - d1.getDay()) % 7;
@@ -172,11 +196,26 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 3.1 Hero (Keep stitch animation) - Dark */}
-      <Hero whatsappNumber={whatsappNumber} />
+      {/* Automatic New Class Announcement Popup when an upcoming batch is open */}
+      <NewClassAnnouncementPopup
+        session={upcomingSession}
+        whatsappNumber={whatsappNumber}
+      />
 
-      {/* 3.2 Upcoming Master Class (data from class_sessions) - Dark-2 */}
-      <UpcomingMasterClass session={upcomingSession} whatsappNumber={whatsappNumber} />
+      {/* 3.1 Hero + 3 Scroll Story Sections with 3D Atelier Field - Dark */}
+      <AtelierStoryField whatsappNumber={whatsappNumber} />
+
+      {/* 3.2 Upcoming Batch (hidden automatically after start_date unless admin-approved) - Dark-2 */}
+      <div className="relative z-10">
+        <UpcomingMasterClass session={upcomingSession} whatsappNumber={whatsappNumber} />
+      </div>
+
+      {/* 3.2b Our Courses (shows all published courses with popup syllabus details) - Dark */}
+      {courses.length > 0 && (
+        <div className="relative z-10">
+          <FeaturedCourses courses={courses} whatsappNumber={whatsappNumber} />
+        </div>
+      )}
 
       {/* 3.3 What you'll learn – "From measurement to finished blouse" - Dark */}
       <WhatYoullLearn />

@@ -103,8 +103,7 @@ export default function UpcomingMasterClass({
     );
 
     return (
-      <section id="courses" className="py-16 sm:py-24 bg-bg-dark-2 text-text-on-dark relative scroll-mt-24">
-        <div id="upcoming-class" className="absolute -top-24 pointer-events-none" />
+      <section id="upcoming-class" className="py-16 sm:py-24 bg-bg-dark-2 text-text-on-dark relative scroll-mt-24">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="p-8 sm:p-14 bg-bg-dark rounded-sm border border-border-dark shadow-2xl">
             <span className="text-xs uppercase tracking-[0.25em] text-gold-light font-medium block mb-3">
@@ -155,10 +154,9 @@ export default function UpcomingMasterClass({
 
   return (
     <section
-      id="courses"
+      id="upcoming-class"
       className="py-16 sm:py-24 bg-bg-dark-2 text-text-on-dark relative overflow-hidden scroll-mt-24"
     >
-      <div id="upcoming-class" className="absolute -top-24 pointer-events-none" />
       {/* Decorative Subtle Gold Gradients */}
       <div className="absolute -top-24 -left-24 w-96 h-96 bg-gold/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-gold/5 rounded-full blur-3xl pointer-events-none" />

@@ -32,6 +32,7 @@ export const sessionSchema = z.object({
   feedback_open: z.boolean().default(false),
   status: z.enum(["upcoming", "ongoing", "completed", "cancelled"]).default("upcoming"),
   is_published: z.boolean().default(true),
+  allow_late_join: z.boolean().default(false),
 });
 
 export const lessonSchema = z.object({

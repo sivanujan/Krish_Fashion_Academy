@@ -17,9 +17,13 @@ type RestState = "hidden" | "animate" | "instant";
 
 interface HeroProps {
   whatsappNumber?: string;
+  transparentForAtelier?: boolean;
 }
 
-export default function Hero({ whatsappNumber = "16475019569" }: HeroProps) {
+export default function Hero({
+  whatsappNumber = "16475019569",
+  transparentForAtelier = false,
+}: HeroProps) {
   const whatsappUrl = getWhatsAppUrl(
     whatsappNumber,
     "Hi! I'd like to register for the Saree Blouse Master Class."
@@ -55,25 +59,44 @@ export default function Hero({ whatsappNumber = "16475019569" }: HeroProps) {
   const p3 = restProps(3);
 
   return (
-    <section className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden bg-bg-dark text-text-on-dark">
+    <section
+      className={`relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden text-text-on-dark ${
+        transparentForAtelier ? "bg-transparent" : "bg-bg-dark"
+      }`}
+    >
       {/* Background Image with Dark Gradient Overlay (left/centre darker for readability) & subtle parallax */}
-      <ParallaxBackground speed={0.2} className="absolute inset-0 z-0">
-        <Image
-          src="/images/home/hero-stitch.webp"
-          alt="Krish Fashion Academy Saree Blouse Atelier in Scarborough"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center scale-105"
+      {!transparentForAtelier ? (
+        <ParallaxBackground speed={0.2} className="absolute inset-0 z-0">
+          <Image
+            src="/images/home/hero-stitch.webp"
+            alt="Krish Fashion Academy Saree Blouse Atelier in Scarborough"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center scale-105"
+          />
+          {/* Left/centre darker gradient overlay for readability (charcoal 85% -> 60%) */}
+          <div className="absolute inset-0 bg-bg-dark/85 sm:bg-bg-dark/80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg-dark via-bg-dark-2/60 to-bg-dark/75" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gold/15 via-transparent to-bg-dark/80" />
+        </ParallaxBackground>
+      ) : (
+        /* Subtle dark radial scrim behind hero text so 3D tailoring objects remain crisp around it */
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 65% 55% at 50% 50%, rgba(20, 23, 26, 0.72) 0%, rgba(20, 23, 26, 0.28) 60%, rgba(20, 23, 26, 0) 100%)",
+          }}
         />
-        {/* Left/centre darker gradient overlay for readability (charcoal 85% -> 60%) */}
-        <div className="absolute inset-0 bg-bg-dark/85 sm:bg-bg-dark/80" />
-        <div className="absolute inset-0 bg-gradient-to-t from-bg-dark via-bg-dark-2/60 to-bg-dark/75" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gold/15 via-transparent to-bg-dark/80" />
-      </ParallaxBackground>
+      )}
 
       {/* Hero Content - Vertically Centred */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-24 pb-20 flex flex-col items-center my-auto">
+      <div
+        data-atelier-hero-clear
+        className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-24 pb-20 flex flex-col items-center my-auto"
+      >
         {/* Badge */}
         <div
           className={`inline-flex items-center space-x-2 border border-border-dark px-4 py-1.5 rounded-full bg-bg-dark-2/80 backdrop-blur-md mb-6 ${stitchStyles.badgeIn}`}

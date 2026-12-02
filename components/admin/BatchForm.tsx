@@ -52,6 +52,7 @@ export default function BatchForm({ courses, initialBatch }: BatchFormProps) {
       feedback_open: initialBatch?.feedback_open ?? false,
       status: initialBatch?.status || "upcoming",
       is_published: initialBatch?.is_published ?? true,
+      allow_late_join: initialBatch?.allow_late_join ?? false,
     },
   });
 
@@ -322,6 +323,17 @@ export default function BatchForm({ courses, initialBatch }: BatchFormProps) {
             {...register("feedback_open")}
           />
           <span>Open for student feedback &amp; public link</span>
+        </label>
+
+        <label className="flex items-center space-x-2 text-xs text-heading cursor-pointer">
+          <input
+            type="checkbox"
+            className="w-4 h-4 rounded text-gold focus:ring-gold"
+            {...register("allow_late_join")}
+          />
+          <span>
+            Keep visible on Homepage after start date (Admin approved late join)
+          </span>
         </label>
       </div>
 
