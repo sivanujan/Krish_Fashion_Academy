@@ -49,22 +49,26 @@ export async function upsertBatchAction(batchId: string | null, data: unknown) {
       feedback_open: validated.feedback_open,
       status: validated.status,
       is_published: validated.is_published,
+      allow_late_join: validated.allow_late_join,
     };
 
-    if (batchId) {
-      const { error } = await supabase
-        .from("class_sessions")
-        .update(rowData)
-        .eq("id", batchId);
+    const saveBatch = async (payload: Record<string, unknown>) => {
+      if (batchId) {
+        return supabase.from("class_sessions").update(payload).eq("id", batchId);
+      }
+      return supabase.from("class_sessions").insert(payload);
+    };
 
-      if (error) return { success: false, error: error.message };
-    } else {
-      const { error } = await supabase
-        .from("class_sessions")
-        .insert(rowData);
+    let { error } = await saveBatch(rowData);
 
-      if (error) return { success: false, error: error.message };
+    // Graceful fallback if allow_late_join migration hasn't been run in SQL Editor yet
+    if (error && error.message?.includes("allow_late_join")) {
+      const { allow_late_join: _omit, ...legacyData } = rowData;
+      void _omit;
+      ({ error } = await saveBatch(legacyData));
     }
+
+    if (error) return { success: false, error: error.message };
 
     revalidatePath("/admin/batches");
     revalidatePath("/classes");

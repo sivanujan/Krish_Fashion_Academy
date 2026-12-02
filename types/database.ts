@@ -114,6 +114,7 @@ export type Database = {
           feedback_open: boolean;
           status: SessionStatus;
           is_published: boolean;
+          allow_late_join?: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -605,6 +606,7 @@ export type Database = {
           updated_at: string;
           course_title: string | null;
           course_slug: string | null;
+          allow_late_join?: boolean;
         };
       };
       public_testimonials: {
