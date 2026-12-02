@@ -68,7 +68,15 @@ export async function upsertBatchAction(batchId: string | null, data: unknown) {
       ({ error } = await saveBatch(legacyData));
     }
 
-    if (error) return { success: false, error: error.message };
+    if (error) {
+      if (error.message?.includes("class_sessions_batch_code_key")) {
+        return {
+          success: false,
+          error: `Batch Code "${validated.batch_code}" already exists. Please enter a unique Batch Code (for example: SBM-2026-12).`,
+        };
+      }
+      return { success: false, error: error.message };
+    }
 
     revalidatePath("/admin/batches");
     revalidatePath("/classes");
