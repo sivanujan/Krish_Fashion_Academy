@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import Hero from "@/components/sections/Hero";
+import AtelierStoryField from "@/components/atelier/AtelierStoryField";
 import UpcomingMasterClass from "@/components/sections/UpcomingMasterClass";
 import WhatYoullLearn from "@/components/sections/WhatYoullLearn";
 import WhoItsFor from "@/components/sections/WhoItsFor";
@@ -172,11 +172,13 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 3.1 Hero (Keep stitch animation) - Dark */}
-      <Hero whatsappNumber={whatsappNumber} />
+      {/* 3.1 Hero + 3 Scroll Story Sections with 3D Atelier Field - Dark */}
+      <AtelierStoryField whatsappNumber={whatsappNumber} />
 
       {/* 3.2 Upcoming Master Class (data from class_sessions) - Dark-2 */}
-      <UpcomingMasterClass session={upcomingSession} whatsappNumber={whatsappNumber} />
+      <div className="relative z-10">
+        <UpcomingMasterClass session={upcomingSession} whatsappNumber={whatsappNumber} />
+      </div>
 
       {/* 3.3 What you'll learn – "From measurement to finished blouse" - Dark */}
       <WhatYoullLearn />
