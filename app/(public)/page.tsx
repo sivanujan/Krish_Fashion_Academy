@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import AtelierStoryField from "@/components/atelier/AtelierStoryField";
 import UpcomingMasterClass from "@/components/sections/UpcomingMasterClass";
+import NewClassAnnouncementPopup from "@/components/sections/NewClassAnnouncementPopup";
 import FeaturedCourses from "@/components/sections/FeaturedCourses";
 import WhatYoullLearn from "@/components/sections/WhatYoullLearn";
 import WhoItsFor from "@/components/sections/WhoItsFor";
@@ -195,6 +196,12 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* Automatic New Class Announcement Popup when an upcoming batch is open */}
+      <NewClassAnnouncementPopup
+        session={upcomingSession}
+        whatsappNumber={whatsappNumber}
+      />
+
       {/* 3.1 Hero + 3 Scroll Story Sections with 3D Atelier Field - Dark */}
       <AtelierStoryField whatsappNumber={whatsappNumber} />
 
