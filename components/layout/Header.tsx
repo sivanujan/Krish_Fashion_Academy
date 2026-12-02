@@ -73,13 +73,15 @@ export default function Header() {
     return pathname === href;
   };
 
+  const useSolidHeader = isScrolled || pathname !== "/";
+
   return (
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-40 transition-all duration-300",
-        isScrolled
-          ? "bg-bg-dark/95 backdrop-blur-md border-b border-border-dark py-2.5 shadow-lg"
-          : "bg-gradient-to-b from-bg-dark/85 via-bg-dark/40 to-transparent py-4"
+        useSolidHeader
+          ? "bg-[#1A1D22]/95 backdrop-blur-md border-b border-[#C9A24A]/20 py-2.5 shadow-lg"
+          : "bg-gradient-to-b from-[#1A1D22]/85 via-[#1A1D22]/40 to-transparent py-4"
       )}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
